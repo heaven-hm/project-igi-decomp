@@ -30,6 +30,11 @@ extern std::uint16_t g_54875c;
 std::uint16_t g_a76cdc = 0U; // 0x004F8381: mov word [0xa76cdc],ax - the registered task type id
 std::uint32_t g_a76d04 = 0U; // 0x004F8496: mov dword [0xa76d04],eax - the task container
 
+// 0x00A76CD0: TerrainLightMap Random state (Random_Init/Random_Seed); zero-fill BSS in retail.
+// Standalone PE has no retail guest-image map (cf. project-igi-reversed g_mem runtime), so give the
+// raw retail VA real owned storage and pass its address instead of the unmapped literal.
+std::uint32_t g_a76cd0[16] = {};
+
 // NATIVE GAPS, arity measured from this body's push sequences; none is a declared prototype.
 // 0x004B4720: 1 slot (push 0xa76cd0 0x004F8346). Named from its manifest record.
 void Sys_StoreThreeWords_4B4720(void* target);
@@ -65,9 +70,9 @@ void NATIVE_DECL TerrainLightMap_Init(void)
     std::uint8_t frame[0x110]; // 0x004F8340: sub esp,0x110. frame[i] is E-0x110+i; entry-relative offsets are stated at each use.
 
     // 0x004F8346-0x004F834B: push 0xa76cd0; call 0x4b4720.
-    Sys_StoreThreeWords_4B4720(reinterpret_cast<void*>(0x00A76CD0U));
+    Sys_StoreThreeWords_4B4720(static_cast<void*>(g_a76cd0));
     // 0x004F8350-0x004F835A: push 0x19111911; push 0xa76cd0; call 0x4b47e0.
-    Sub_4B47E0(reinterpret_cast<void*>(0x00A76CD0U), 0x19111911U);
+    Sub_4B47E0(static_cast<void*>(g_a76cd0), 0x19111911U);
 
     // 0x004F835F: mov ax,word [0x54875c]; 0x004F8365-0x004F836F: push 0; push 0; push eax; push 0x110; push 0x54e304.
     // 0x0054E304 is the byte-exact name string "TerrainLightMap".

@@ -30,6 +30,11 @@ extern std::uint16_t g_54875c;
 std::uint16_t g_a7a8f0 = 0U; // 0x00505FA1: mov word [0xa7a8f0],ax - the registered task type id
 std::uint32_t g_a7a8ec = 0U; // 0x005060D4: mov dword [0xa7a8ec],eax - the task container
 
+// 0x00A7ACF8: TextureModifier Random state (Random_Init/Random_Seed); zero-fill BSS in the retail image.
+// The standalone PE has no retail guest-image map (cf. project-igi-reversed g_mem runtime), so the raw
+// retail VA had no storage and faulted on the first StoreThreeWords write. Give it an owned BSS block.
+std::uint32_t g_a7acf8[16] = {};
+
 // NATIVE GAPS, arity measured from this body's push sequences; none is a declared prototype.
 // 0x004B4720: 1 slot (push 0xa7acf8 0x00505F66). Named from its manifest record.
 void Sys_StoreThreeWords_4B4720(void* target);
@@ -62,9 +67,9 @@ void NATIVE_DECL TextureModifier_Init(void)
     std::uint8_t frame[0xF0]; // 0x00505F60: sub esp,0xf0. frame[i] is E-0xf0+i; entry-relative offsets are stated at each use.
 
     // 0x00505F66-0x00505F6B: push 0xa7acf8; call 0x4b4720.
-    Sys_StoreThreeWords_4B4720(reinterpret_cast<void*>(0x00A7ACF8U));
+    Sys_StoreThreeWords_4B4720(static_cast<void*>(g_a7acf8));
     // 0x00505F70-0x00505F7A: push 0x19111911; push 0xa7acf8; call 0x4b47e0.
-    Sub_4B47E0(reinterpret_cast<void*>(0x00A7ACF8U), 0x19111911U);
+    Sub_4B47E0(static_cast<void*>(g_a7acf8), 0x19111911U);
 
     // 0x00505F7F: mov ax,word [0x54875c]; 0x00505F85-0x00505F8F: push 0; push 0; push eax; push 0xf0; push 0x54e7a4.
     // 0x0054E7A4 is the byte-exact name string "TextureModifier".
