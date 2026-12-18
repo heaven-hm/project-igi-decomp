@@ -1,11 +1,11 @@
-# Project Open IGI (C++20 Reconstruction)
+# Project IGI Decomp (C++20 Reconstruction)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows x86](https://img.shields.io/badge/Platform-Windows%20x86%20(DirectX%207)-informational.svg)]()
 [![Standard: C++20](https://img.shields.io/badge/C%2B%2B-20-brightgreen.svg)]()
 [![Status: Reverse Engineering & Reconstruction](https://img.shields.io/badge/Status-Fidelity%20Reconstruction-orange.svg)]()
 
-**Project Open IGI** is an open-source native C++20 engine reconstruction and reverse-engineering platform for Innerloop Studios' tactical stealth shooter ***Project I.G.I.: I'm Going In* (2000)**. 
+**Project IGI Decomp** is an open-source native C++20 engine reconstruction and reverse-engineering platform for Innerloop Studios' tactical stealth shooter ***Project I.G.I.: I'm Going In* (2000)**. 
 
 The engine routines are reconstructed through clean-room reverse engineering and paired static/runtime verification directly against retail `igi.exe` (SHA-256 `dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01`, image base `0x00400000`). All native functions preserve retail virtual addresses, original calling conventions (`__cdecl`), and rigorous control-flow graph (CFG) concordance.
 
@@ -181,6 +181,6 @@ Explore other community reverse-engineering and preservation projects:
 
 ## 📜 License & Legal Notice
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
 
 *Project I.G.I.: I'm Going In* and all associated retail assets, names, trademarks, and artwork are the property of Innerloop Studios, Eidos Interactive, Square Enix, and Toadman Interactive. This repository contains only clean-room reverse-engineered code and research documentation; retail assets are not distributed here.

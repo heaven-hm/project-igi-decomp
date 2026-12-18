@@ -16,6 +16,13 @@ extern "C" {
 
 void* Script_QHashSymbolRegister(void* const list, char const* const value, void* const owner)
 {
+    // Reconstruction-compat: the owning script/QVM hash table is created by a startup
+    // owner not transcribed yet, so registrations can arrive with a null table. There
+    // is no bucket list to link into; skip the insert (diagnostic boot shim) instead of
+    // dereferencing null. Query-side null misses are handled in QHashNodeLookup.
+    if (list == nullptr) {
+        return nullptr;
+    }
     void* existing = nullptr;                                                       // stack out slot
     if (Script_QHashNodeLookup(list, &existing, value) != 0) {                 // 0x004C0571..0x004C057B
         Debug_Error("Symbol %s already registered", value);                          // 0x004C0583: symbol message

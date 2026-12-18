@@ -28,6 +28,16 @@ void* NATIVE_DECL Sys_InsertListTail_4AF8F0(void* head, void* node)
     NATIVE_LOG_ENTER("Sys_InsertListTail_4AF8F0", "");
     std::uint8_t* const base = static_cast<std::uint8_t*>(head);           // 0x4AF8F0: mov 0x4(%esp),%eax
     std::uint8_t* const item = static_cast<std::uint8_t*>(node);           // 0x4AF8F4: mov 0x8(%esp),%ecx
+    // Reconstruction-compat: retail initialiser 0x004F1D60 normally initialises every
+    // list head at startup. Some startup owners are not transcribed yet, so a
+    // zero-initialised (BSS) head can reach this insert with Flink/Blink still NULL.
+    // Establish the empty circular-list invariant the inlined body assumes
+    // (head.Flink = head.Blink = &sentinel at base+0x04); idempotent once initialised.
+    if (*reinterpret_cast<std::uint8_t**>(base + 0x08U) == nullptr ||
+        *reinterpret_cast<std::uint8_t**>(base + 0x04U) == nullptr) {
+        *reinterpret_cast<std::uint8_t**>(base + 0x04U) = base + 0x04U;
+        *reinterpret_cast<std::uint8_t**>(base + 0x08U) = base + 0x04U;
+    }
     std::uint8_t* previous = *reinterpret_cast<std::uint8_t**>(base + 0x08U); // 0x4AF8F8: mov 0x8(%eax),%edx
     *reinterpret_cast<std::uint8_t**>(item + 0x04U) = previous;           // 0x4AF8FB: mov %edx,0x4(%ecx)
     std::uint8_t* const link = base + 0x04U;                               // 0x4AF8FE: lea 0x4(%eax),%edx

@@ -11,6 +11,13 @@ extern "C" {
 
 std::int32_t Script_QHashNodeLookup(void* const list, void** const out, char const* const value)
 {
+    // Reconstruction-compat: the owning script/QVM table is created by a startup
+    // owner not transcribed yet, so a lookup can arrive before it exists (null list).
+    // Report the same clean miss as an empty bucket list instead of dereferencing null.
+    if (list == nullptr) {
+        *out = nullptr;
+        return 0;
+    }
     std::int32_t const bucket_count = *reinterpret_cast<std::int32_t*>(static_cast<std::uint8_t*>(list) + 4); // 0x004C04BC
     std::int32_t const index = Script_Hash32(value, bucket_count);                                   // 0x004C04C1
     std::uint8_t* const buckets = *reinterpret_cast<std::uint8_t**>(list);                                  // 0x004C04C6
